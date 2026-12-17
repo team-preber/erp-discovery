@@ -6,6 +6,31 @@ spring:
     name: erp-discovery
 
 eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+
   client:
+    # MVP에서는 서버 한 대만 쓰므로 자기 자신을 등록하거나 다른 서버 목록을 가져오지 않음
     register-with-eureka: false
     fetch-registry: false
+
+  server:
+    # 단일 노드에서는 재배포로 내려간 인스턴스가 목록에 계속 남지 않도록 자기 보호 모드를 끔
+    enable-self-preservation: false
+    # 갱신이 끊긴 인스턴스를 정리하는 주기
+    eviction-interval-timer-in-ms: 5000
+    # 피어 서버가 없으므로 기동 직후 동기화 대기를 하지 않음
+    wait-time-in-ms-when-sync-empty: 0
+    # 등록 목록 응답 캐시 갱신 주기
+    response-cache-update-interval-ms: 5000
+
+# actuator/health를 사용하기 위해
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
